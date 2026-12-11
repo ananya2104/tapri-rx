@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TAPRI.RX — The Mondelēz Survival Receipt | Team Back to Bond</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #36144F;
+      background-image:
+        radial-gradient(circle at 18% 15%, rgba(225, 135, 25, 0.16) 0%, transparent 38%),
+        radial-gradient(circle at 82% 85%, rgba(126, 34, 206, 0.35) 0%, transparent 45%),
+        radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 22px 22px;
+      color: #1E1B24;
+    }
+
+    .font-receipt {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Serrated Thermal Paper Zigzag Top & Bottom */
+    .receipt-paper {
+      background-color: #FFFDF9;
+      position: relative;
+      box-shadow: 0 22px 45px -12px rgba(18, 6, 30, 0.65);
+    }
+
+    .receipt-paper::before {
+      content: "";
+      position: absolute;
+      top: -10px;
+      left: 0;
+      right: 0;
+      height: 10px;
+      background: linear-gradient(135deg, #FFFDF9 50%, transparent 50%),
+                  linear-gradient(225deg, #FFFDF9 50%, transparent 50%);
+      background-position: bottom left, bottom left;
+      background-size: 16px 10px;
+      background-repeat: repeat-x;
+    }
+
+    .receipt-paper::after {
+      content: "";
+      position: absolute;
+      bottom: -10px;
+      left: 0;
+      right: 0;
+      height: 10px;
+      background: linear-gradient(45deg, transparent 50%, #FFFDF9 50%),
+                  linear-gradient(315deg, transparent 50%, #FFFDF9 50%);
+      background-position: top left, top left;
+      background-size: 16px 10px;
+      background-repeat: repeat-x;
+    }
+
+    /* Thermal Print Slide-Down Animation */
+    @keyframes printReceipt {
+      0% {
+        opacity: 0;
+        transform: translateY(-24px) scale(0.98);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .animate-print {
+      animation: printReceipt 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Pill Selection States */
+    .choice-pill {
+      transition: all 0.16s ease;
+    }
+    .choice-pill.active {
+      background-color: #4F2170;
+      color: #FFFFFF;
+      border-color: #E18719;
+      box-shadow: 0 4px 12px rgba(79, 33, 112, 0.25);
+      transform: translateY(-1px);
+    }
+    .choice-pill.active .pill-sub {
+      color: #FDE68A;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between py-6 px-4 sm:px-6">
+
+  <!-- MAIN CONTAINER -->
+  <main class="max-w-lg w-full mx-auto space-y-6">
+
+    <!-- BRAND HEADER -->
+    <header class="text-center text-white space-y-2">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/20 backdrop-blur-xs">
+        <span class="w-2 h-2 rounded-full bg-[#E18719]"></span>
+        <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#FDE68A]">
+          Team Back to Bond • #Mondelez #Maestros #Unstop
+        </span>
+      </div>
+
+      <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight">
+        TAPRI<span class="text-[#E18719]">.RX</span>
+      </h1>
+      <p class="text-xs sm:text-sm text-white/80 max-w-md mx-auto leading-relaxed">
+        The Official B-School &amp; Corporate Snacking Clinic. Tell us your current mental state and get a custom Mondelēz survival receipt.
+      </p>
+    </header>
+
+    <!-- STEP-BY-STEP DIAGNOSTIC CARD -->
+    <section id="diagnostic-card" class="bg-white rounded-3xl p-5 sm:p-7 shadow-2xl border-2 border-[#E18719]/40 space-y-5">
+
+      <!-- Input 1: Name / Nickname -->
+      <div>
+        <label for="user-name" class="block text-xs font-extrabold uppercase tracking-wider text-[#4F2170] mb-1.5">
+          01. Patient Name / Nickname
+        </label>
+        <input id="user-name" type="text" maxlength="28" placeholder="e.g., Rohan, Slide Ninja, or leave blank..."
+          class="w-full px-4 py-3 rounded-xl bg-[#F7F5FA] border border-slate-200 text-sm font-semibold text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-[#4F2170] focus:ring-2 focus:ring-[#4F2170]/15 transition" />
+      </div>
+
+      <!-- Input 2: Current State of Mind -->
+      <div>
+        <span class="block text-xs font-extrabold uppercase tracking-wider text-[#4F2170] mb-2">
+          02. Current State of Mind
+        </span>
+        <div id="mood-group" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <button type="button" data-value="grind" onclick="selectOption('mood', 'grind', this)"
+            class="choice-pill active text-left p-3 rounded-xl border border-slate-200 bg-[#F7F5FA] hover:border-[#4F2170] flex items-center gap-2.5">
+            <span class="text-lg">🌙</span>
+            <div>
+              <p class="text-xs font-bold leading-tight">2:00 AM Deck Grind</p>
+              <p class="pill-sub text-[10px] text-slate-500">47 tabs &amp; zero sleep</p>
+            </div>
+          </button>
+
+          <button type="button" data-value="fog" onclick="selectOption('mood', 'fog', this)"
+            class="choice-pill text-left p-3 rounded-xl border border-slate-200 bg-[#F7F5FA] hover:border-[#4F2170] flex items-center gap-2.5">
+            <span class="text-lg">🫠</span>
+            <div>
+              <p class="text-xs font-bold leading-tight">4:00 PM Brain Fog</p>
+              <p class="pill-sub text-[10px] text-slate-500">Staring at one cell</p>
+            </div>
+          </button>
+
+          <button type="button" data-value="crisis" onclick="selectOption('mood', 'crisis', this)"
+            class="choice-pill text-left p-3 rounded-xl border border-slate-200 bg-[#F7F5FA] hover:border-[#4F2170] flex items-center gap-2.5">
+            <span class="text-lg">📉</span>
+            <div>
+              <p class="text-xs font-bold leading-tight">Post-Meeting Crisis</p>
+              <p class="pill-sub text-[10px] text-slate-500">"Let's circle back"</p>
+            </div>
+          </button>
+
+          <button type="button" data-value="win" onclick="selectOption('mood', 'win', this)"
+            class="choice-pill text-left p-3 rounded-xl border border-slate-200 bg-[#F7F5FA] hover:border-[#4F2170] flex items-center gap-2.5">
+            <span class="text-lg">🏆</span>
+            <div>
+              <p class="text-xs font-bold leading-tight">Celebrating a Win</p>
+              <p class="pill-sub text-[10px] text-slate-500">Submitted before 11:59</p>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Input 3: Primary Symptom -->
+      <div>
+        <span class="block text-xs font-extrabold uppercase tracking-wider text-[#4F2170] mb-2">
+          03. Primary Symptom
+        </span>
+        <div id="symptom-group" class="grid grid-cols-2 gap-2">
+          <button type="button" data-value="tabs" onclick="selectOption('symptom', 'tabs', this)"
+            class="choice-pill active p-2.5 rounded-xl border border-slate-200 bg-[#F7F5FA] hover:border-[#4F2170] text-xs font-bold text-center">
+            🗂️ 47 Open Browser Tabs
+          </button>
+          <button type="button" data-value="battery" onclick="selectOption('symptom', 'battery', this)"
+            class="choice-pill p-2.5 rounded-xl border border-slate-200 bg-[#F7F5FA] hover:border-[#4F2170] text-xs font-bold text-center">
+            🪫 Zero Social Battery
+          </button>
+          <button type="button" data-value="craving" onclick="selectOption('symptom', 'craving', this)"
+            class="choice-pill p-2.5 rounded-xl border border-slate-200 bg-[#F7F5FA] hover:border-[#4F2170] text-xs font-bold text-center">
+            🍫 Dangerous Sweet Craving
+          </button>
+          <button type="button" data-value="friday" onclick="selectOption('symptom', 'friday', this)"
+            class="choice-pill p-2.5 rounded-xl border border-slate-200 bg-[#F7F5FA] hover:border-[#4F2170] text-xs font-bold text-center">
+            📅 Waiting for Friday
+          </button>
+        </div>
+      </div>
+
+      <!-- Input 4: Budget at the Local Tapri -->
+      <div>
+        <span class="block text-xs font-extrabold uppercase tracking-wider text-[#4F2170] mb-2">
+          04. Budget at the Local Tapri
+        </span>
+        <div id="budget-group" class="grid grid-cols-3 gap-2">
+          <button type="button" data-value="20" onclick="selectOption('budget', '20', this)"
+            class="choice-pill p-2.5 rounded-xl border border-slate-200 bg-[#F7F5FA] hover:border-[#4F2170] text-center">
+            <p class="text-xs font-extrabold">₹20</p>
+            <p class="pill-sub text-[10px] text-slate-500">Broke Student</p>
+          </button>
+          <button type="button" data-value="50" onclick="selectOption('budget', '50', this)"
+            class="choice-pill active p-2.5 rounded-xl border border-slate-200 bg-[#F7F5FA] hover:border-[#4F2170] text-center">
+            <p class="text-xs font-extrabold">₹50</p>
+            <p class="pill-sub text-[10px] text-slate-500">Standard Hustle</p>
+          </button>
+          <button type="button" data-value="100" onclick="selectOption('budget', '100', this)"
+            class="choice-pill p-2.5 rounded-xl border border-slate-200 bg-[#F7F5FA] hover:border-[#4F2170] text-center">
+            <p class="text-xs font-extrabold">₹100+</p>
+            <p class="pill-sub text-[10px] text-slate-500">Feeling Rich</p>
+          </button>
+        </div>
+      </div>
+
+      <!-- Primary CTA Button -->
+      <button type="button" onclick="generateReceipt()"
+        class="w-full py-3.5 px-5 rounded-2xl bg-gradient-to-r from-[#E18719] to-[#F5A623] hover:from-[#D9821B] hover:to-[#E18719] text-[#2A0F46] font-extrabold text-sm tracking-wide shadow-lg hover:shadow-xl transition active:scale-[0.99] flex items-center justify-center gap-2">
+        <span>PRINT MY SURVIVAL RECEIPT 🧾</span>
+      </button>
+    </section>
+
+    <!-- GENERATED THERMAL PAPER RECEIPT SECTION -->
+    <section id="receipt-wrapper" class="hidden space-y-6 pt-2">
+
+      <!-- Thermal Paper Receipt -->
+      <div id="receipt-paper" class="receipt-paper font-receipt text-slate-800 px-5 sm:px-7 py-6 mx-auto max-w-md animate-print">
+
+        <!-- Store Header -->
+        <div class="text-center border-b-2 border-dashed border-slate-300 pb-4">
+          <div class="inline-block px-2 py-0.5 bg-[#4F2170] text-white text-[10px] font-bold tracking-widest uppercase mb-1.5">
+            MONDELĒZ MAESTROS 2026
+          </div>
+          <h2 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900">
+            BACK TO BOND TAPRI &amp; PHARMACY
+          </h2>
+          <p class="text-[11px] text-slate-500">EST. 2026 • OPEN 24/7 FOR DEADLINE EMERGENCIES</p>
+          <p class="text-[10px] text-slate-500 mt-0.5">GSTIN: 20MDLZ2026BOND1Z5</p>
+        </div>
+
+        <!-- Bill Metadata -->
+        <div class="py-3 border-b border-dashed border-slate-300 text-[11px] space-y-1">
+          <div class="flex justify-between">
+            <span class="text-slate-500">BILL NO:</span>
+            <span id="rx-bill-no" class="font-bold">#MDZ-8492</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">DATE/TIME:</span>
+            <span id="rx-datetime" class="font-semibold">11-DEC-2026 02:14 AM</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-500">PATIENT:</span>
+            <span id="rx-patient" class="font-extrabold uppercase text-[#4F2170]">ANONYMOUS HUSTLER</span>
+          </div>
+        </div>
+
+        <!-- Diagnosis Callout -->
+        <div class="py-3 border-b border-dashed border-slate-300">
+          <p class="text-[10px] font-bold uppercase text-[#A52323] tracking-wider">CLINICAL DIAGNOSIS:</p>
+          <p id="rx-diagnosis" class="text-xs font-extrabold text-slate-900 mt-0.5 leading-snug">
+            ACUTE PPT &amp; EXCEL DISSOCIATION SYNDROME
+          </p>
+          <p id="rx-note" class="text-[11px] italic text-slate-600 mt-1 leading-snug">
+            "Patient has blinked twice since midnight. Immediate cocoa &amp; crunch intervention required."
+          </p>
+        </div>
+
+        <!-- Itemized Prescription List -->
+        <div class="py-3 border-b-2 border-dashed border-slate-300">
+          <div class="flex justify-between text-[10px] font-bold text-slate-500 uppercase pb-2">
+            <span>PRESCRIBED SKU &amp; DOSAGE</span>
+            <span>MRP (₹)</span>
+          </div>
+          <div id="rx-items" class="space-y-3 text-xs">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Totals Section -->
+        <div class="py-3 border-b border-dashed border-slate-300 text-xs space-y-1.5">
+          <div class="flex justify-between text-slate-600">
+            <span>SUBTOTAL</span>
+            <span id="rx-subtotal">₹50.00</span>
+          </div>
+          <div class="flex justify-between text-[#287819] font-semibold">
+            <span>BACK TO BOND DISCOUNT</span>
+            <span>-₹0.00 (Nice try)</span>
+          </div>
+          <div class="flex justify-between text-sm font-extrabold text-slate-900 pt-1 border-t border-slate-200">
+            <span>GRAND TOTAL</span>
+            <span id="rx-total">₹50.00</span>
+          </div>
+        </div>
+
+        <!-- Snacking Archetype Stamp -->
+        <div class="py-4 text-center">
+          <div class="inline-block border-2 border-[#4F2170] text-[#4F2170] px-3.5 py-1.5 rounded-md -rotate-2 bg-[#4F2170]/5">
+            <p class="text-[9px] font-bold uppercase tracking-widest">SNACKING ARCHETYPE STAMP</p>
+            <p id="rx-archetype" class="text-xs sm:text-sm font-extrabold tracking-wide">
+              CERTIFIED 3 AM CRUNCHER
+            </p>
+          </div>
+        </div>
+
+        <!-- Stylized SVG Barcode & Hashtag Footer -->
+        <div class="pt-2 text-center space-y-2">
+          <svg viewBox="0 0 240 36" class="w-48 h-8 mx-auto text-slate-800" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <rect x="4" y="0" width="3" height="36"/><rect x="10" y="0" width="1" height="36"/><rect x="14" y="0" width="4" height="36"/>
+            <rect x="22" y="0" width="2" height="36"/><rect x="27" y="0" width="1" height="36"/><rect x="32" y="0" width="5" height="36"/>
+            <rect x="41" y="0" width="2" height="36"/><rect x="46" y="0" width="3" height="36"/><rect x="53" y="0" width="1" height="36"/>
+            <rect x="58" y="0" width="4" height="36"/><rect x="66" y="0" width="2" height="36"/><rect x="72" y="0" width="1" height="36"/>
+            <rect x="77" y="0" width="3" height="36"/><rect x="84" y="0" width="5" height="36"/><rect x="93" y="0" width="2" height="36"/>
+            <rect x="99" y="0" width="1" height="36"/><rect x="104" y="0" width="4" height="36"/><rect x="112" y="0" width="2" height="36"/>
+            <rect x="118" y="0" width="3" height="36"/><rect x="125" y="0" width="1" height="36"/><rect x="130" y="0" width="5" height="36"/>
+            <rect x="139" y="0" width="2" height="36"/><rect x="145" y="0" width="3" height="36"/><rect x="152" y="0" width="1" height="36"/>
+            <rect x="157" y="0" width="4" height="36"/><rect x="165" y="0" width="2" height="36"/><rect x="171" y="0" width="3" height="36"/>
+            <rect x="178" y="0" width="1" height="36"/><rect x="183" y="0" width="5" height="36"/><rect x="192" y="0" width="2" height="36"/>
+            <rect x="198" y="0" width="3" height="36"/><rect x="205" y="0" width="1" height="36"/><rect x="210" y="0" width="4" height="36"/>
+            <rect x="218" y="0" width="2" height="36"/><rect x="224" y="0" width="3" height="36"/><rect x="231" y="0" width="4" height="36"/>
+          </svg>
+          <p class="text-[10px] font-bold text-slate-600">
+            Dispensed by Team Back to Bond
+          </p>
+          <p class="text-[10px] font-extrabold text-[#4F2170]">
+            #Mondelez #Maestros #Unstop
+          </p>
+        </div>
+
+      </div>
+
+      <!-- ACTION BUTTONS BELOW RECEIPT -->
+      <div class="max-w-md mx-auto space-y-2.5 pt-2">
+        <button type="button" onclick="copyReceiptForLinkedIn()"
+          class="w-full py-3.5 px-4 rounded-2xl bg-[#287819] hover:bg-[#216414] text-white font-extrabold text-xs sm:text-sm shadow-lg transition flex items-center justify-center gap-2">
+          <span>📋 Copy Receipt for LinkedIn Comments</span>
+        </button>
+
+        <button type="button" onclick="resetDiagnostic()"
+          class="w-full py-2.5 px-4 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs border border-white/20 transition flex items-center justify-center gap-2">
+          <span>🔄 Diagnose Another Mood</span>
+        </button>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- COPY SUCCESS TOAST -->
+  <div id="copy-toast"
+    class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden bg-[#287819] text-white px-4 py-2.5 rounded-full shadow-2xl border border-white/20 text-xs font-extrabold flex items-center gap-2">
+    <span>✅ Copied! Paste directly in the LinkedIn comments</span>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="text-center text-white/60 text-[11px] mt-10">
+    Built with 💜 &amp; 🍫 by <strong class="text-white">Team Back to Bond</strong> for Mondelēz Maestros 2026
+  </footer>
+
+  <!-- JAVASCRIPT LOGIC -->
+  <script>
+    const state = {
+      mood: 'grind',
+      symptom: 'tabs',
+      budget: '50'
+    };
+
+    let lastGeneratedPlainText = '';
+
+    function selectOption(category, value, btnEl) {
+      state[category] = value;
+      const parent = btnEl.parentElement;
+      parent.querySelectorAll('.choice-pill').forEach(pill => pill.classList.remove('active'));
+      btnEl.classList.add('active');
+    }
+
+    // Rich Prescription Engine across Budget Tiers & Moods
+    const prescriptions = {
+      // ₹20 BROKE STUDENT TIER
+      '20_grind': {
+        diagnosis: 'SEVERE 2 AM DEADLINE FATIGUE (ON A BUDGET)',
+        note: 'Maximum crunch-per-rupee required to survive until sunrise.',
+        archetype: 'CERTIFIED 3 AM CRUNCHER',
+        items: [
+          { name: '2x Cadbury Perk (₹5)', dose: 'Snap loudly at 2:15 AM to wake up your teammates.', price: 10 },
+          { name: '1x Tang Orange Sachet (₹5)', dose: 'Mix in cold water; pretend it is an imported energy drink.', price: 5 },
+          { name: '1x Cadbury 5 Star (₹5)', dose: 'Chew slowly while staring at the unaligned text box.', price: 5 }
+        ]
+      },
+      '20_fog': {
+        diagnosis: 'MID-AFTERNOON SPREADSHEET PARALYSIS',
+        note: 'Brain refuses to process one more VLOOKUP formula.',
+        archetype: 'PROFESSIONAL DO-NOTHING-ER',
+        items: [
+          { name: '1x Cadbury 5 Star (₹10)', dose: 'Take 1 bite & legally dissociate from Excel for 15 mins.', price: 10 },
+          { name: '1x Oreo Vanilla Pack (₹10)', dose: 'Twist, lick, dunk—do not open Slack until finished.', price: 10 }
+        ]
+      },
+      '20_crisis': {
+        diagnosis: 'POST-"LET\'S CIRCLE BACK" TRAUMA',
+        note: 'Acute need for emotional comfort without breaking the bank.',
+        archetype: 'MEETING SURVIVOR',
+        items: [
+          { name: '1x Oreo Vanilla Pack (₹10)', dose: 'Use as a stress-relief shield after feedback rounds.', price: 10 },
+          { name: '2x Cadbury Perk (₹5)', dose: 'Emergency serotonin boost before editing Slide 4 again.', price: 10 }
+        ]
+      },
+      '20_win': {
+        diagnosis: 'MICRO-VICTORY DOPAMINE SPIKE',
+        note: 'You fixed the formatting without breaking the template!',
+        archetype: 'POCKET-SIZED OPTIMIST',
+        items: [
+          { name: '1x Cadbury Gems (₹10)', dose: 'Sort by color before eating—you earned the joy.', price: 10 },
+          { name: '2x Cadbury Perk (₹5)', dose: 'Share one with the teammate who saved the backup file.', price: 10 }
+        ]
+      },
+
+      // ₹50 STANDARD HUSTLE TIER
+      '50_grind': {
+        diagnosis: 'ACUTE 47-TAB BROWSER OVERLOAD',
+        note: 'Patient has consumed 3 coffees and zero real nutrients.',
+        archetype: 'DEADLINE WARRIOR',
+        items: [
+          { name: '2x Oreo ₹10 Vanilla Pack', dose: 'Mandatory fuel for structuring the 3-year roadmap.', price: 20 },
+          { name: '2x Cadbury Perk (₹5)', dose: 'Deploy every 45 mins to prevent keyboard face-plants.', price: 10 },
+          { name: '1x Cadbury 5 Star (₹10)', dose: 'Reserved for when someone says "Let\'s redo the intro."', price: 10 },
+          { name: '2x Tang ₹5 Instant Sachet', dose: 'Hydration protocol for peak pitch-rehearsal stamina.', price: 10 }
+        ]
+      },
+      '50_fog': {
+        diagnosis: 'CHRONIC 4:00 PM BRAIN FOG',
+        note: 'Cognitive battery at 4%. Immediate sugar-crunch reboot needed.',
+        archetype: 'JO KHAYE KHO JAYE PRO',
+        items: [
+          { name: '2x Cadbury 5 Star (₹10)', dose: 'Enter full "Jo Khaye Kho Jaye" mode for 20 minutes.', price: 20 },
+          { name: '2x Oreo ₹10 Vanilla Pack', dose: 'Dunk in evening chai to restore basic human empathy.', price: 20 },
+          { name: '2x Tang ₹5 Instant Sachet', dose: 'Citrus shockwave to reboot dormant brain cells.', price: 10 }
+        ]
+      },
+      '50_crisis': {
+        diagnosis: 'EXISTENTIAL SLIDE-DECK FATIGUE',
+        note: 'Triggered by "Can we make the logo a little bigger?"',
+        archetype: 'CALM IN THE CHAOS',
+        items: [
+          { name: '2x Oreo ₹10 Vanilla Pack', dose: 'Twist away the pain of last-minute scope creep.', price: 20 },
+          { name: '1x Cadbury Gems (₹10)', dose: 'Colorful distraction from your calendar invites.', price: 10 },
+          { name: '2x Cadbury 5 Star (₹10)', dose: 'Chew silently while nodding on mute.', price: 20 }
+        ]
+      },
+      '50_win': {
+        diagnosis: 'EARLY-SUBMISSION EUPHORIA',
+        note: 'Rare condition where the file is uploaded BEFORE 11:58 PM.',
+        archetype: 'CAMPUS LEGEND',
+        items: [
+          { name: '2x Oreo ₹10 Vanilla Pack', dose: 'Victory toast with the squad after hitting Submit.', price: 20 },
+          { name: '2x Cadbury Gems (₹10)', dose: 'High-contrast celebration confetti (edible).', price: 20 },
+          { name: '2x Cadbury Perk (₹5)', dose: 'Light crunch to celebrate surviving group calls.', price: 10 }
+        ]
+      },
+
+      // ₹100+ FEELING RICH TIER
+      '100_grind': {
+        diagnosis: 'EXECUTIVE-LEVEL ALL-NIGHTER SYNDROME',
+        note: 'High stakes, high caffeine, zero room for amateur snacks.',
+        archetype: 'THE 3 AM BOARDROOM BOSS',
+        items: [
+          { name: '1x Cadbury Dairy Milk Silk (₹60)', dose: 'Smooth velvet diplomacy when teammates disagree.', price: 60 },
+          { name: '2x Oreo ₹10 Vanilla Pack', dose: 'Classic dunking ritual while rendering the final video.', price: 20 },
+          { name: '2x Cadbury 5 Star (₹10)', dose: 'Backup reserves for post-submission decompression.', price: 20 }
+        ]
+      },
+      '100_fog': {
+        diagnosis: 'SOPHISTICATED AFTERNOON BURNOUT',
+        note: 'Only dark cocoa and serious indulgence can fix today.',
+        archetype: 'BOURNVILLE CONNOISSEUR',
+        items: [
+          { name: '1x Cadbury Bournville (₹90)', dose: 'Rich dark cocoa for overthinking in high definition.', price: 90 },
+          { name: '1x Oreo ₹10 Vanilla Pack', dose: 'Contrast crunch to balance dark chocolate intensity.', price: 10 }
+        ]
+      },
+      '100_crisis': {
+        diagnosis: 'POST-PANEL Q&A RECOVERY PROTOCOL',
+        note: 'Requires maximum Silk-grade emotional reinforcement.',
+        archetype: 'UNSHAKEABLE STRATEGIST',
+        items: [
+          { name: '1x Cadbury Dairy Milk Silk (₹60)', dose: 'Melt away tough Q&A flashbacks immediately.', price: 60 },
+          { name: '2x Oreo ₹10 Vanilla Pack', dose: 'Share with your co-presenter to rebuild morale.', price: 20 },
+          { name: '2x Tang ₹5 Sachet + 1x Gems (₹10)', dose: 'Full sensory reset before checking LinkedIn.', price: 20 }
+        ]
+      },
+      '100_win': {
+        diagnosis: 'FULL-BLOWN PODIUM CELEBRATION',
+        note: 'Peak joy achieved. Public luxury gifting rules apply!',
+        archetype: 'KUCH MEETHA HO JAYE ICON',
+        items: [
+          { name: '1x Cadbury Celebrations Box (₹100)', dose: 'Distribute generously—convert private wins into public glory!', price: 100 }
+        ]
+      }
+    };
+
+    const symptomFootnotes = {
+      tabs: 'Side Note: Please close at least 30 of your 47 open browser tabs.',
+      battery: 'Side Note: Valid excuse to keep your camera off for 15 minutes.',
+      craving: 'Side Note: Resistance is futile; cocoa levels critically low.',
+      friday: 'Side Note: Hang in there—weekend dopamine is loading.'
+    };
+
+    function generateReceipt() {
+      const rawName = document.getElementById('user-name').value.trim();
+      const patientName = rawName ? rawName : 'Anonymous Hustler';
+
+      const key = `${state.budget}_${state.mood}`;
+      const rx = prescriptions[key] || prescriptions['50_grind'];
+
+      // Random Bill Number & Live Timestamp
+      const billNum = '#MDZ-' + Math.floor(1000 + Math.random() * 9000);
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase();
+      const timeStr = now.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true }).toUpperCase();
+
+      document.getElementById('rx-bill-no').textContent = billNum;
+      document.getElementById('rx-datetime').textContent = `${dateStr} • ${timeStr}`;
+      document.getElementById('rx-patient').textContent = patientName.toUpperCase();
+      document.getElementById('rx-diagnosis').textContent = rx.diagnosis;
+      document.getElementById('rx-note').textContent = `"${rx.note} (${symptomFootnotes[state.symptom]})"`;
+      document.getElementById('rx-archetype').textContent = rx.archetype;
+
+      // Render Line Items
+      const itemsContainer = document.getElementById('rx-items');
+      itemsContainer.innerHTML = '';
+      let total = 0;
+
+      rx.items.forEach(item => {
+        total += item.price;
+        const row = document.createElement('div');
+        row.className = 'flex items-start justify-between gap-3';
+        row.innerHTML = `
+          <div>
+            <p class="font-bold text-slate-900">${item.name}</p>
+            <p class="text-[10.5px] text-slate-600 leading-snug">↳ ${item.dose}</p>
+          </div>
+          <span class="font-bold text-slate-900 shrink-0">₹${item.price.toFixed(2)}</span>
+        `;
+        itemsContainer.appendChild(row);
+      });
+
+      document.getElementById('rx-subtotal').textContent = `₹${total.toFixed(2)}`;
+      document.getElementById('rx-total').textContent = `₹${total.toFixed(2)}`;
+
+      // Build Plain-Text Copy Payload for LinkedIn Comments
+      const itemLines = rx.items.map(i => `• ${i.name} — ${i.dose}`).join('\n');
+      lastGeneratedPlainText =
+`🧾 MY TAPRI.RX SURVIVAL RECEIPT (${billNum})
+👤 Patient: ${patientName}
+🩺 Diagnosis: ${rx.diagnosis}
+🏅 Archetype: ${rx.archetype}
+
+💊 Mondelēz Prescription:
+${itemLines}
+
+💰 Total Damage: ₹${total} (Worth every rupee)
+Dispensed by Team Back to Bond | #Mondelez #Maestros #Unstop`;
+
+      // Show & Re-trigger Print Animation
+      const wrapper = document.getElementById('receipt-wrapper');
+      const paper = document.getElementById('receipt-paper');
+      wrapper.classList.remove('hidden');
+      paper.classList.remove('animate-print');
+      void paper.offsetWidth; // trigger reflow
+      paper.classList.add('animate-print');
+
+      wrapper.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function copyReceiptForLinkedIn() {
+      if (!lastGeneratedPlainText) return;
+
+      // Use reliable textarea + execCommand fallback for iFrame & mobile support
+      const tempArea = document.createElement('textarea');
+      tempArea.value = lastGeneratedPlainText;
+      tempArea.style.position = 'fixed';
+      tempArea.style.left = '-9999px';
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      try {
+        document.execCommand('copy');
+      } catch (err) {
+        if (navigator.clipboard) {
+          navigator.clipboard.writeText(lastGeneratedPlainText);
+        }
+      }
+      document.body.removeChild(tempArea);
+
+      const toast = document.getElementById('copy-toast');
+      toast.classList.remove('hidden');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2800);
+    }
+
+    function resetDiagnostic() {
+      document.getElementById('receipt-wrapper').classList.add('hidden');
+      document.getElementById('diagnostic-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  </script>
+</body>
+</html>
